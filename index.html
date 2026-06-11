@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Конструктор промптов · Adelin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@1,400;1,600&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-base:#08080f; --bg-mid:#0f0f20; --bg-card:#0d0d1a; --bg-border:#1a1a2e; --bg-muted:#4a4a6a;
+  --text-primary:#e8e8f2; --text-secondary:#8888b0; --text-muted:#4a4a6a;
+  --pink:#f093fb; --coral:#f5576c; --gold:#e8c97d; --cyan:#12c2e9; --violet:#c471f5;
+  --grad-main:linear-gradient(135deg,#f093fb,#f5576c);
+  --grad-moonlight:linear-gradient(135deg,#c471f5,#12c2e9);
+  --grad-gold:linear-gradient(135deg,#e8c97d,#f093fb);
+  --glow-pink:0 0 32px rgba(240,147,251,0.18);
+  --glow-gold:0 0 32px rgba(232,201,125,0.20);
+  --glow-cyan:0 0 32px rgba(18,194,233,0.15);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg-base);color:var(--text-primary);
+  font-family:'DM Sans',sans-serif;font-weight:300;line-height:1.55;min-height:100vh;
+  padding:24px 16px 80px;
+  background-image:radial-gradient(ellipse 80% 50% at 50% -10%, rgba(196,113,245,0.10), transparent 60%);
+}
+.wrap{max-width:1080px;margin:0 auto}
+
+.head{text-align:center;margin-bottom:28px}
+.eyebrow{font-size:11px;letter-spacing:0.32em;text-transform:uppercase;color:var(--cyan);margin-bottom:10px}
+h1{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(38px,7vw,64px);line-height:0.95;letter-spacing:0.02em;background:var(--grad-main);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.tagline{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(16px,2.4vw,20px);color:var(--text-secondary);margin-top:6px}
+
+.tabs{display:flex;gap:8px;justify-content:center;margin:26px 0 22px;flex-wrap:wrap}
+.tab{font-family:'DM Sans';font-size:13px;letter-spacing:0.04em;font-weight:500;color:var(--text-secondary);background:var(--bg-card);border:1px solid var(--bg-border);border-radius:30px;padding:9px 22px;cursor:pointer;transition:all .25s}
+.tab:hover{color:var(--text-primary);border-color:var(--violet)}
+.tab.active{color:#fff;background:var(--grad-main);border-color:transparent;box-shadow:var(--glow-pink)}
+.tab .soon{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-left:7px}
+
+.tip{display:flex;gap:11px;align-items:flex-start;max-width:720px;margin:0 auto 28px;background:rgba(18,194,233,.05);border:1px solid rgba(18,194,233,.2);border-radius:14px;padding:13px 16px}
+.tip .ic{color:var(--cyan);flex-shrink:0;font-size:15px;line-height:1.4}
+.tip p{font-size:13px;color:var(--text-secondary)}
+.tip b{color:var(--text-primary);font-weight:500}
+
+.panel{display:none}
+.panel.active{display:block}
+.grid{display:grid;grid-template-columns:1.15fr 0.85fr;gap:22px;align-items:start}
+@media(max-width:840px){.grid{grid-template-columns:1fr}}
+
+.card{background:var(--bg-card);border:1px solid var(--bg-border);border-radius:20px;padding:22px}
+.card + .card{margin-top:18px}
+.card-title{font-family:'Bebas Neue';font-size:20px;letter-spacing:0.06em;color:var(--text-primary);margin-bottom:4px}
+.card-sub{font-size:12px;color:var(--text-secondary);margin-bottom:16px}
+
+.presets-head{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.presets-sub{font-size:12px;color:var(--text-secondary);margin-bottom:12px}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+@media(max-width:560px){.presets{grid-template-columns:1fr 1fr}}
+@media(max-width:380px){.presets{grid-template-columns:1fr}}
+.preset{text-align:left;background:rgba(232,201,125,.04);border:1px solid rgba(232,201,125,.26);border-radius:14px;padding:12px 13px;cursor:pointer;transition:all .2s}
+.preset:hover{background:rgba(232,201,125,.09);box-shadow:var(--glow-gold);transform:translateY(-2px)}
+.preset .pname{display:block;font-family:'DM Sans';font-weight:500;font-size:13px;color:var(--gold);margin-bottom:3px}
+.preset .pdesc{display:block;font-family:'Cormorant Garamond';font-style:italic;font-size:13px;color:var(--text-secondary);line-height:1.35}
+
+.field{margin-bottom:16px}
+.field:last-child{margin-bottom:0}
+label{display:block;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:7px}
+label .hint{text-transform:none;letter-spacing:0;color:var(--text-muted);font-size:11px}
+input[type=text],textarea,select{width:100%;background:var(--bg-mid);border:1px solid var(--bg-border);border-radius:10px;color:var(--text-primary);font-family:'DM Sans';font-size:14px;font-weight:300;padding:11px 13px;transition:border-color .2s,box-shadow .2s}
+textarea{resize:vertical;min-height:58px;line-height:1.5}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px rgba(196,113,245,.12)}
+input::placeholder,textarea::placeholder{color:var(--text-muted)}
+select{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%238888b0' stroke-width='1.5' fill='none'/></svg>");background-repeat:no-repeat;background-position:right 14px center;padding-right:34px}
+.tech-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.tech-row,.two{grid-template-columns:1fr}}
+.note{margin-top:6px;color:var(--text-muted);font-style:italic;font-family:'Cormorant Garamond';font-size:14px}
+
+.locked{background:rgba(232,201,125,.05);border:1px solid rgba(232,201,125,.22);border-radius:14px;padding:14px 16px;margin-top:18px}
+.locked-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.locked-head span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.locked ul{list-style:none;font-size:12.5px;color:var(--text-secondary);line-height:1.7}
+.locked li::before{content:"›";color:var(--gold);margin-right:8px}
+
+.side{position:sticky;top:20px}
+@media(max-width:840px){.side{position:static}}
+
+.check{font-size:13px;color:var(--text-secondary);display:flex;align-items:center;gap:10px;padding:5px 0}
+.check .dot{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--bg-muted);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .25s}
+.check.done{color:var(--text-primary)}
+.check.done .dot{border-color:transparent;background:var(--grad-moonlight);color:#fff}
+.check.lock .dot{border-color:transparent;background:rgba(232,201,125,.9);color:#08080f}
+.check.lock{color:var(--gold)}
+.meter{height:5px;border-radius:4px;background:var(--bg-border);overflow:hidden;margin:14px 0 4px}
+.meter span{display:block;height:100%;width:0;background:var(--grad-moonlight);transition:width .4s}
+.meter-label{font-size:11px;color:var(--text-secondary)}
+
+.out-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.out-box{background:#06060c;border:1px solid var(--bg-border);border-radius:14px;padding:16px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.65;color:#d4d4e4;white-space:pre-wrap;word-break:break-word;min-height:130px;max-height:360px;overflow-y:auto}
+.out-box .ph{color:var(--text-muted);font-style:italic}
+.out-box .lock-line{color:var(--gold)}
+.btn{font-family:'DM Sans';font-weight:500;font-size:13px;border:none;border-radius:9px;cursor:pointer;padding:11px 20px;color:#fff;background:var(--grad-main);box-shadow:var(--glow-pink);transition:transform .12s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn.copied{background:var(--grad-moonlight);box-shadow:var(--glow-cyan)}
+.btn-ghost{background:transparent;border:1px solid var(--bg-border);color:var(--text-secondary);box-shadow:none;font-weight:400}
+.btn-ghost:hover{color:var(--coral);border-color:var(--coral)}
+.actions{display:flex;gap:10px;margin-top:14px}
+
+.soon-card{text-align:center;padding:60px 24px}
+.soon-card .big{font-family:'Bebas Neue';font-size:34px;letter-spacing:.04em;background:var(--grad-gold);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.soon-card p{color:var(--text-secondary);font-size:14px;max-width:420px;margin:0 auto 6px}
+.soon-card .q{font-family:'Cormorant Garamond';font-style:italic;font-size:17px;color:var(--text-muted);margin-top:18px}
+
+footer{text-align:center;margin-top:40px;font-size:11px;letter-spacing:.1em;color:var(--text-muted)}
+.saved-flag{font-size:11px;color:var(--cyan);opacity:0;transition:opacity .4s}
+.saved-flag.show{opacity:1}
+/* SEEDANCE */
+.memo{background:rgba(196,113,245,.05);border:1px solid rgba(196,113,245,.25);border-radius:16px;padding:18px 20px;max-width:760px;margin:0 auto 24px}
+.memo h4{font-family:'Bebas Neue';font-size:19px;letter-spacing:.05em;color:var(--violet);margin-bottom:10px}
+.memo p{font-size:13px;color:var(--text-secondary);margin-bottom:7px}
+.memo p:last-child{margin-bottom:0}
+.memo .tg{font-family:'JetBrains Mono';font-size:12px;color:var(--cyan);background:rgba(18,194,233,.08);border:1px solid rgba(18,194,233,.25);border-radius:6px;padding:1px 6px;margin:0 1px}
+.memo .warn{color:var(--gold)}
+.rows{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.row-item{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;background:var(--bg-mid);border:1px solid var(--bg-border);border-radius:12px;padding:10px}
+.row-body{display:flex;flex-direction:column;gap:8px;min-width:0}
+.row-tagline{display:flex;align-items:center;gap:8px}
+.row-tag{font-family:'JetBrains Mono';font-size:12px;color:var(--cyan);white-space:nowrap;font-weight:500}
+.row-item select.rtype{width:auto;flex-shrink:0;padding:7px 28px 7px 10px;font-size:12px}
+.seg-times{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.seg-times input{width:58px;text-align:center}
+.seg-times .sx{font-size:12px;color:var(--text-muted)}
+.row-del{background:transparent;border:none;color:var(--text-muted);font-size:17px;cursor:pointer;padding:4px 6px;line-height:1;transition:color .2s}
+.row-del:hover{color:var(--coral)}
+.add-btn{font-family:'DM Sans';font-weight:500;font-size:12px;color:var(--cyan);background:transparent;border:1px dashed rgba(18,194,233,.4);border-radius:10px;padding:10px 16px;cursor:pointer;transition:all .2s;width:100%}
+.add-btn:hover{background:rgba(18,194,233,.06);border-style:solid}
+.counter{font-size:11px;color:var(--text-secondary);margin-bottom:10px}
+.counter b{color:var(--text-primary);font-weight:500}
+.counter.over b{color:var(--coral)}
+.gen-links{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:680px){.gen-links{grid-template-columns:1fr}}
+.gen-link{display:flex;flex-direction:column;gap:6px;text-decoration:none;background:var(--bg-mid);border:1px solid var(--bg-border);border-radius:14px;padding:15px 16px;transition:all .2s}
+.gen-link:hover{border-color:var(--violet);box-shadow:var(--glow-pink);transform:translateY(-2px)}
+.gen-link .gname{font-family:'Bebas Neue';font-size:21px;letter-spacing:.04em;background:var(--grad-main);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.gen-link .gcap{font-size:12px;color:var(--text-secondary);line-height:1.45}
+.gen-link .gcap b{color:var(--gold);font-weight:600}
+.gen-tip{margin-top:14px;font-size:12.5px;color:var(--text-secondary);line-height:1.55;background:rgba(232,201,125,.05);border:1px solid rgba(232,201,125,.2);border-radius:12px;padding:12px 14px}
+datalist{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div class="eyebrow">Adelin · Creator Lab</div>
+    <h1>Конструктор промптов</h1>
+    <div class="tagline">заполни поля — дорогой кадр соберётся сам</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="nano">Nano-Banano Pro · фото</button>
+    <button class="tab" data-tab="seed">Seedance · видео<span class="soon">скоро</span></button>
+  </div>
+
+  <!-- ===================== NANO ===================== -->
+  <div class="panel active" id="panel-nano">
+
+    <div class="tip">
+      <span class="ic">✦</span>
+      <p><b>Не экономь на полях.</b> Из двух строк дорогой кадр не выйдет. Чем больше деталей про эмоцию, свет, фактуру и палитру — тем точнее и богаче результат. Шкала справа покажет, насколько промпт «насыщен».</p>
+    </div>
+
+    <div class="grid">
+
+      <!-- LEFT -->
+      <div>
+        <div class="card">
+          <div class="card-title">Сцена и герой</div>
+          <div class="card-sub">С чего начинается кадр</div>
+
+          <div class="presets-head">Готовые сценарии</div>
+          <div class="presets-sub">Один тап — и все поля заполнятся под этот типаж. Дальше меняй под себя.</div>
+          <div class="presets">
+            <button class="preset" data-preset="oldmoney"><span class="pname">Old Money портрет</span><span class="pdesc">тихая роскошь, библиотека, мягкий свет</span></button>
+            <button class="preset" data-preset="beauty"><span class="pname">Бьюти / косметика</span><span class="pdesc">крупный портрет, чистая кожа, студия</span></button>
+            <button class="preset" data-preset="street"><span class="pname">Уличный editorial</span><span class="pdesc">движение, вечерний город, характер</span></button>
+            <button class="preset" data-preset="glamour"><span class="pname">Вечерний гламур</span><span class="pdesc">ресторан, свечи, чувственность</span></button>
+            <button class="preset" data-preset="business"><span class="pname">Деловой портрет</span><span class="pdesc">сила, минимализм, premium для профиля</span></button>
+            <button class="preset" data-preset="resort"><span class="pname">Отпуск люкс</span><span class="pdesc">солнце, море, лёгкость и загар</span></button>
+          </div>
+
+          <div class="field">
+            <label>Кто в кадре</label>
+            <input type="text" id="n_subject" placeholder="молодая женщина лет 30, утончённые черты">
+          </div>
+          <div class="field">
+            <label>Что происходит <span class="hint">— поза, действие, куда смотрит</span></label>
+            <textarea id="n_scene" placeholder="сидит вполоборота в глубоком кресле, рука у подбородка, смотрит в окно, лёгкая задумчивость"></textarea>
+          </div>
+          <div class="field">
+            <label>Эмоция и настроение <span class="hint">— что должен чувствовать зритель</span></label>
+            <input type="text" id="n_mood" list="dl_mood" placeholder="спокойная уверенность, тёплая меланхолия, тихая роскошь">
+            <datalist id="dl_mood">
+              <option>спокойная уверенность, достоинство</option>
+              <option>тёплая меланхолия, задумчивость</option>
+              <option>лёгкая загадка, сдержанная чувственность</option>
+              <option>утренняя нежность, расслабленность</option>
+              <option>сила и собранность, холодная элегантность</option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label>Укладка волос <span class="hint">— только состояние, без цвета</span></label>
+            <input type="text" id="n_hair" list="dl_hair" placeholder="гладкая укладка назад, ни одного выбившегося волоска">
+            <datalist id="dl_hair">
+              <option>гладкая укладка назад</option>
+              <option>распущенные шёлковые волосы, мягкий объём</option>
+              <option>лёгкие естественные волны</option>
+              <option>собранные в низкий пучок, пара выбившихся прядей</option>
+              <option>развевающиеся на ветру</option>
+              <option>мокрый эффект, зачёс назад</option>
+            </datalist>
+            <div class="note">Цвет волос и бороду конструктор не добавляет намеренно — это правило стиля.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Стиль, фактура, свет</div>
+          <div class="card-sub">Атмосфера дорогого кадра</div>
+
+          <div class="field">
+            <label>Стиль и одежда <span class="hint">— ткани, фактуры, аксессуары</span></label>
+            <textarea id="n_outfit" placeholder="кашемировое пальто верблюжьего цвета, шёлковая блуза, тонкая золотая цепочка, винтажные часы"></textarea>
+          </div>
+          <div class="field">
+            <label>Детали и акценты <span class="hint">— что добавляет жизни кадру</span></label>
+            <textarea id="n_details" placeholder="бокал красного вина в руке, капли дождя на стекле, дым от сигареты, раскрытая книга на коленях"></textarea>
+          </div>
+          <div class="field">
+            <label>Цветовая палитра <span class="hint">— общий тон картинки</span></label>
+            <input type="text" id="n_palette" list="dl_palette" placeholder="тёплые карамельные тона, приглушённый беж и шоколад">
+            <datalist id="dl_palette">
+              <option>тёплые карамельные тона, беж и шоколад</option>
+              <option>холодные пыльно-синие и серые оттенки</option>
+              <option>монохром, глубокий чёрный и кремовый</option>
+              <option>изумруд и золото, насыщенно и богато</option>
+              <option>мягкая пастель, молочные полутона</option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label>Локация <span class="hint">— где и в каком окружении</span></label>
+            <input type="text" id="n_loc" list="dl_loc" placeholder="старинная библиотека с дубовыми панелями и тёплыми лампами">
+            <datalist id="dl_loc">
+              <option>старинная библиотека с дубовыми панелями</option>
+              <option>терраса виллы на Средиземноморье, вид на море</option>
+              <option>лобби дорогого отеля, мрамор и латунь</option>
+              <option>осенний парк в лёгком тумане</option>
+              <option>минималистичная студия, бетон и мягкий свет</option>
+              <option>салон винтажного автомобиля</option>
+              <option>мраморная ванная комната, тёплый свет</option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label>Свет <span class="hint">— характер освещения</span></label>
+            <input type="text" id="n_light" list="dl_light" placeholder="мягкий рассеянный свет из большого окна, лёгкие тени на лице">
+            <datalist id="dl_light">
+              <option>Rembrandt lighting, драматичный портретный</option>
+              <option>мягкий рассеянный свет из окна</option>
+              <option>золотой час, тёплое низкое солнце</option>
+              <option>студийный softbox, ровный свет</option>
+              <option>контровой свет, лёгкая дымка</option>
+              <option>приглушённый вечерний свет, свечи</option>
+            </datalist>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Композиция и техника</div>
+          <div class="card-sub">Как снято и в каком формате</div>
+
+          <div class="field">
+            <label>Композиция и ракурс <span class="hint">— план и угол камеры</span></label>
+            <input type="text" id="n_comp" list="dl_comp" placeholder="поясной портрет, камера чуть снизу, правило третей, размытый фон">
+            <datalist id="dl_comp">
+              <option>крупный портрет, акцент на глаза</option>
+              <option>поясной план, правило третей</option>
+              <option>в полный рост, герой слева в кадре</option>
+              <option>камера чуть снизу, героичный ракурс</option>
+              <option>вид сверху, расслабленная поза</option>
+              <option>размытый фон, малая глубина резкости, боке</option>
+            </datalist>
+          </div>
+
+          <div class="tech-row">
+            <div class="field" style="margin:0">
+              <label>Камера</label>
+              <select id="n_cam">
+                <option value="Leica">Leica</option>
+                <option value="Hasselblad">Hasselblad</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0">
+              <label>Объектив</label>
+              <select id="n_lens">
+                <option value="35mm">35mm</option>
+                <option value="50mm">50mm</option>
+                <option value="85mm" selected>85mm</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0">
+              <label>Плёнка</label>
+              <input type="text" id="n_film" list="dl_film" value="Kodak Portra 400">
+              <datalist id="dl_film">
+                <option>Kodak Portra 400</option>
+                <option>CineStill 800T</option>
+                <option>Kodak Gold 200</option>
+                <option>Fujifilm Pro 400H</option>
+              </datalist>
+            </div>
+          </div>
+
+          <div class="two" style="margin-top:16px">
+            <div class="field" style="margin:0">
+              <label>Соотношение сторон</label>
+              <select id="n_ratio">
+                <option value="">не указывать</option>
+                <option value="1:1">1:1 — квадрат (пост, аватар)</option>
+                <option value="4:5" selected>4:5 — вертикальный пост</option>
+                <option value="2:3">2:3 — портрет (классика)</option>
+                <option value="3:4">3:4 — портрет</option>
+                <option value="9:16">9:16 — вертикаль (сторис, Reels)</option>
+                <option value="3:2">3:2 — горизонталь (классика)</option>
+                <option value="4:3">4:3 — горизонталь</option>
+                <option value="5:4">5:4 — горизонталь, лёгкая</option>
+                <option value="16:9">16:9 — широкоформат, обложка</option>
+                <option value="21:9">21:9 — кинокадр, ультраширокий</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0">
+              <label>Размер / разрешение</label>
+              <select id="n_res">
+                <option value="">не указывать</option>
+                <option value="1K">1K — быстро, для веба</option>
+                <option value="2K" selected>2K — баланс качества</option>
+                <option value="4K">4K — максимум, для печати</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="locked">
+            <div class="locked-head"><span>🔒 Зашито автоматически</span></div>
+            <ul>
+              <li>Черты лица 1:1 как на референсе, текстура кожи</li>
+              <li>Цвет и разрез глаз идентичны референсу</li>
+              <li>Эстетика Old Money, реализм 8K</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="side">
+        <div class="card">
+          <div class="out-head">
+            <div class="card-title" style="margin:0">Готовый промпт</div>
+            <span class="saved-flag" id="savedFlag">сохранено ✓</span>
+          </div>
+          <div class="out-box" id="output"></div>
+          <div class="actions">
+            <button class="btn" id="copyBtn">Скопировать</button>
+            <button class="btn btn-ghost" id="clearBtn">Очистить</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Насыщенность промпта</div>
+          <div class="card-sub">Чем выше — тем дороже кадр</div>
+          <div class="meter"><span id="meterBar"></span></div>
+          <div class="meter-label" id="meterLabel">0% — пусто</div>
+
+          <div style="height:14px"></div>
+          <div class="check lock" data-chk="lock"><span class="dot">✓</span>Фильтры лица · авто</div>
+          <div class="check" data-chk="hero"><span class="dot"></span>Герой и сцена</div>
+          <div class="check" data-chk="mood"><span class="dot"></span>Настроение</div>
+          <div class="check" data-chk="hair"><span class="dot"></span>Укладка волос</div>
+          <div class="check" data-chk="outfit"><span class="dot"></span>Стиль и детали</div>
+          <div class="check" data-chk="loc"><span class="dot"></span>Локация и свет</div>
+          <div class="check" data-chk="comp"><span class="dot"></span>Композиция</div>
+          <div class="check" data-chk="format"><span class="dot"></span>Формат и размер</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================== SEEDANCE ===================== -->
+  <div class="panel" id="panel-seed">
+
+    <div class="memo">
+      <h4>✦ Как работают теги @ в Seedance</h4>
+      <p>Каждый файл, который ты загружаешь в Seedance, получает имя-тег по порядку: фото становятся <span class="tg">@Image1</span> <span class="tg">@Image2</span>, видео — <span class="tg">@Video1</span>, аудио — <span class="tg">@Audio1</span>.</p>
+      <p>Правило: каждый тег надо описать в промпте — что это и как использовать. Конструктор соберёт эти описания за тебя, просто добавь референсы ниже и выбери их роль.</p>
+      <p>Лимиты: до <b>9 фото</b>, <b>3 видео</b>, <b>3 аудио</b>.</p>
+    </div>
+
+    <div class="grid">
+
+      <!-- LEFT -->
+      <div>
+        <div class="card">
+          <div class="card-title">Готовые сценарии</div>
+          <div class="card-sub">Один тап — заполнит всё, включая референсы и тайминг</div>
+          <div class="presets">
+            <button class="preset" data-spreset="cinematic"><span class="pname">Кино в движении</span><span class="pdesc">портрет, плавная камера, закат</span></button>
+            <button class="preset" data-spreset="action"><span class="pname">Экшен-реклама</span><span class="pdesc">динамика, искры, slow motion</span></button>
+            <button class="preset" data-spreset="reels"><span class="pname">Reels-хук 9:16</span><span class="pdesc">вертикаль, ритм под бит, энергия</span></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Референсы · теги @</div>
+          <div class="card-sub">Файлы, которые загрузишь в Seedance</div>
+          <div class="counter" id="s_counter">Фото <b>0/9</b> · Видео <b>0/3</b> · Аудио <b>0/3</b></div>
+          <div class="rows" id="s_refs"></div>
+          <button class="add-btn" id="s_addRef">+ Добавить референс</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Формат и стиль</div>
+          <div class="card-sub">Каркас картинки</div>
+          <div class="field">
+            <label>Соотношение сторон</label>
+            <select id="s_ratio">
+              <option value="9:16" selected>9:16 — вертикаль (Reels, TikTok)</option>
+              <option value="16:9">16:9 — горизонталь (YouTube)</option>
+              <option value="1:1">1:1 — квадрат (лента, реклама)</option>
+              <option value="4:3">4:3 — классика</option>
+              <option value="3:4">3:4 — вертикальная классика</option>
+              <option value="21:9">21:9 — кино, ультраширокий</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Визуальный стиль <span class="hint">— на английском</span></label>
+            <input type="text" id="s_style" list="dl_sstyle" placeholder="cinematic, filmic, shallow depth of field">
+            <datalist id="dl_sstyle">
+              <option>cinematic, filmic, shallow depth of field</option>
+              <option>high-energy action, gritty, high contrast</option>
+              <option>clean modern social-media look, vibrant</option>
+              <option>dreamy soft focus, ethereal</option>
+              <option>retro 80s film look, grain</option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label>Цветовая палитра <span class="hint">— на английском</span></label>
+            <input type="text" id="s_palette" list="dl_spalette" placeholder="warm teal and orange, rich contrast">
+            <datalist id="dl_spalette">
+              <option>warm teal and orange, rich contrast</option>
+              <option>cold steel blue with sparks of orange</option>
+              <option>soft pastel with a pop of pink</option>
+              <option>moody monochrome, deep blacks</option>
+              <option>golden warm tones, beige and brown</option>
+            </datalist>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Локация и герой</div>
+          <div class="card-sub">Где и кто в кадре · на английском</div>
+          <div class="field">
+            <label>Локация</label>
+            <input type="text" id="s_loc" list="dl_sloc" placeholder="rooftop at dusk overlooking a neon city">
+            <datalist id="dl_sloc">
+              <option>rooftop at dusk overlooking a neon city</option>
+              <option>abandoned industrial warehouse</option>
+              <option>bright minimalist studio</option>
+              <option>misty forest at dawn</option>
+              <option>luxury hotel lobby, marble and brass</option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label>Атмосфера, время, погода</label>
+            <input type="text" id="s_atm" placeholder="golden hour fading to blue, light haze, calm">
+          </div>
+          <div class="field">
+            <label>Внешность героя <span class="hint">— причёска, лицо, телосложение</span></label>
+            <textarea id="s_look" placeholder="a woman in her early 30s, sharp features, sleek dark hair tied back, athletic build"></textarea>
+          </div>
+          <div class="field">
+            <label>Одежда героя</label>
+            <input type="text" id="s_cloth" placeholder="a tailored beige trench coat over a silk blouse">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Тайминг по секундам</div>
+          <div class="card-sub">До 15 секунд · движение камеры в каждом отрезке</div>
+          <div class="counter" id="s_dur">Длительность <b>0 сек</b> из 15</div>
+          <div class="rows" id="s_segs"></div>
+          <button class="add-btn" id="s_addSeg">+ Добавить отрезок</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Камера, качество, звук</div>
+          <div class="card-sub">Технические параметры</div>
+          <div class="two">
+            <div class="field" style="margin:0">
+              <label>Тип съёмки</label>
+              <select id="s_shoot">
+                <option value="handheld camera">с рук (handheld)</option>
+                <option value="stabilized camera" selected>стабилизированно</option>
+                <option value="drone shot">дрон</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0">
+              <label>Качество</label>
+              <select id="s_quality">
+                <option value="4K cinematic" selected>4K cinematic</option>
+                <option value="IMAX quality">IMAX quality</option>
+                <option value="35mm film grain">35mm film grain</option>
+              </select>
+            </div>
+          </div>
+          <div class="two" style="margin-top:14px">
+            <div class="field" style="margin:0">
+              <label>Замедление</label>
+              <select id="s_slowmo">
+                <option value="">обычная скорость</option>
+                <option value="slow motion 120fps">slow motion 120fps</option>
+                <option value="snap to real-time">снап в реальное время</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0">
+              <label>Звук</label>
+              <select id="s_audio">
+                <option value="">без указаний</option>
+                <option value="Voice and lip sync reference @Audio1 exactly.">голос + lip sync (@Audio1)</option>
+                <option value="Video rhythm references @Audio1's beats.">ритм монтажа по битам (@Audio1)</option>
+                <option value="Reference @Video1's audio.">звук из видео (@Video1)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="locked">
+            <div class="locked-head"><span>🔒 Зашито автоматически</span></div>
+            <ul>
+              <li>Preserve exact likeness, no beautification, stable face</li>
+              <li>No morphing, flickering, ghosting · realistic physics</li>
+              <li>Хвост качества 4K cinematic в конце</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="side">
+        <div class="card">
+          <div class="out-head">
+            <div class="card-title" style="margin:0">Промпт · English</div>
+            <span class="saved-flag" id="s_savedFlag">сохранено ✓</span>
+          </div>
+          <div class="out-box" id="s_output"></div>
+          <div class="actions">
+            <button class="btn" id="s_copyBtn">Скопировать</button>
+            <button class="btn btn-ghost" id="s_clearBtn">Очистить</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Карта персонажа</div>
+          <div class="card-sub">Готовый промпт для рефер-листа. Сгенерируй им образ, затем используй как @Image-референс в Seedance.</div>
+          <div class="out-box" id="s_charCard" style="max-height:260px">A high-definition, clean, minimalist character design board / character turnaround reference sheet, set against a pure white background. The overall presentation should resemble a professional game art character modeling sheet, fashion design reference page, character design sheet, or character turnaround board. The layout should be neat and well-organized, with clearly divided information sections, a realistic and premium visual quality, consistent lighting, and strict character consistency throughout.
+
+On the left side of the composition, show the character's full-body three-view turnaround, occupying the main visual area, including:
+• Front full-body standing pose
+• Left-side full-body standing pose
+• Back full-body standing pose
+All three figures must be the exact same character, with identical facial features, hairstyle, clothing, body shape, and height proportions. The standing pose should feel natural, with both arms hanging naturally at the sides. This should be suitable as a character modeling reference. The camera angle should be eye level, with neutral studio lighting, no obstruction, no exaggerated perspective, and no complex background.
+
+The right side of the composition should be divided into two sections.
+In the upper-right section, place six headshot / head-angle reference images of the same character, arranged neatly to show different head perspectives, including:
+• Front-facing portrait
+• Slight downward angle showing the top of the head
+• Back of the head / rear head view
+• Left-side facial profile
+• A near-side angle comparison view
+• 3/4 profile portrait
+The head references should have clear facial features, visible hair parting, and consistent facial structure, making them suitable as head design references.
+
+In the lower-right section, place six close-up detail images of the character, arranged into a clean grid, showing key design details, including:
+• Close-up of the upper garment fabric texture
+• Front close-up of the lower-body clothing
+• Close-up of the hip / tailoring detail
+• Close-up of the leg or skin texture detail
+• Close-up of the eyes or facial feature details
+• Full close-up of the shoes as a standalone item
+All detail images must match the main character's outfit and appearance exactly. Materials should look realistic, and the details should be clean and precise, suitable as clothing and accessory modeling references.
+
+Overall style requirements: minimalist, professional, realistic, unified, clean, and premium, similar to a character design board, fashion design reference sheet, 3D character modeling reference page, or character turnaround presentation board. The character edges should be sharp, garment shapes should be clearly defined, hair strands should appear natural, skin should look refined, and material rendering should be accurate. The overall layout should have generous white space, as if it were made by a professional concept artist.</div>
+          <div class="actions">
+            <button class="btn" id="s_charCopy">Скопировать карту</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="card-title">Где запустить</div>
+      <div class="card-sub">Сервисы, где удобно генерить Seedance. Кнопка откроет сайт в новой вкладке.</div>
+      <div class="gen-links">
+        <a class="gen-link" href="https://most-ai.com?from=ADELIN" target="_blank" rel="noopener noreferrer">
+          <span class="gname">Most AI</span>
+          <span class="gcap">всё в рублях, без подписок и токенов, работает без VPN. Промокод <b>ADELIN</b> — +50% при пополнении</span>
+        </a>
+        <a class="gen-link" href="https://bratuha.ru/?ref=31EFBF36" target="_blank" rel="noopener noreferrer">
+          <span class="gname">Братуха</span>
+          <span class="gcap">без подписок, пополнение от 1 ₽</span>
+        </a>
+        <a class="gen-link" href="https://t.me/VeoSeeBot?start=kentId_PmdjyCEN" target="_blank" rel="noopener noreferrer">
+          <span class="gname">VeoSeeBot</span>
+          <span class="gcap">бот в Telegram, дарит 5 бонусных кредитов</span>
+        </a>
+      </div>
+      <div class="gen-tip">💡 Лайфхак для VeoSeeBot: загрузи в раздел видео-референса чёрный экран без звука на 15 секунд — генерация выходит дешевле, на результат не влияет. Главное, не ставь этому файлу метку @.</div>
+    </div>
+  </div>
+
+  <footer>ADELIN · CREATOR LAB · данные сохраняются только в твоём браузере</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var tabs = document.querySelectorAll('.tab');
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){
+      tabs.forEach(function(x){x.classList.remove('active')});
+      t.classList.add('active');
+      document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
+      document.getElementById('panel-' + t.dataset.tab).classList.add('active');
+    });
+  });
+
+  var F = {
+    subject:document.getElementById('n_subject'),
+    scene:  document.getElementById('n_scene'),
+    mood:   document.getElementById('n_mood'),
+    hair:   document.getElementById('n_hair'),
+    outfit: document.getElementById('n_outfit'),
+    details:document.getElementById('n_details'),
+    palette:document.getElementById('n_palette'),
+    loc:    document.getElementById('n_loc'),
+    light:  document.getElementById('n_light'),
+    comp:   document.getElementById('n_comp'),
+    cam:    document.getElementById('n_cam'),
+    lens:   document.getElementById('n_lens'),
+    film:   document.getElementById('n_film'),
+    ratio:  document.getElementById('n_ratio'),
+    res:    document.getElementById('n_res')
+  };
+  var DEFAULTS = {lens:'85mm', film:'Kodak Portra 400', ratio:'4:5', res:'2K'};
+  var STORE = 'adelin_nano_v2';
+  var output=document.getElementById('output');
+  var copyBtn=document.getElementById('copyBtn');
+  var clearBtn=document.getElementById('clearBtn');
+  var savedFlag=document.getElementById('savedFlag');
+  var meterBar=document.getElementById('meterBar');
+  var meterLabel=document.getElementById('meterLabel');
+
+  function val(el){ return (el.value||'').trim(); }
+
+  function buildPlain(){
+    var p=[];
+    var hero=[val(F.subject),val(F.scene)].filter(Boolean).join(', ');
+    if(hero) p.push(hero+'.');
+    if(val(F.mood)) p.push('Настроение: '+val(F.mood)+'.');
+    p.push('Черты лица строго переданы 1:1 как на референсе, детальная текстура кожи.');
+    p.push('Цвет глаз и разрез глаз идентичны референсу.');
+    if(val(F.hair)) p.push('Волосы — '+val(F.hair)+'.');
+    if(val(F.outfit)) p.push(val(F.outfit)+'.');
+    if(val(F.details)) p.push('Детали: '+val(F.details)+'.');
+    if(val(F.palette)) p.push('Цветовая палитра: '+val(F.palette)+'.');
+    p.push('Эстетика Old Money, сдержанная роскошь, редакционный глянец.');
+    if(val(F.loc)) p.push('Локация: '+val(F.loc)+'.');
+    if(val(F.light)) p.push('Свет: '+val(F.light)+'.');
+    if(val(F.comp)) p.push('Композиция: '+val(F.comp)+'.');
+    var tech='Снято на '+val(F.cam)+', объектив '+val(F.lens);
+    if(val(F.film)) tech+=', плёнка '+val(F.film);
+    p.push(tech+'.');
+    var fmt=[];
+    if(val(F.ratio)) fmt.push('соотношение сторон '+val(F.ratio));
+    if(val(F.res)) fmt.push('разрешение '+val(F.res));
+    if(fmt.length) p.push('Формат кадра: '+fmt.join(', ')+'.');
+    p.push('Реализм 8K.');
+    return p.join(' ');
+  }
+
+  function buildHTML(){
+    var h='';
+    var hero=[val(F.subject),val(F.scene)].filter(Boolean).join(', ');
+    if(hero){ h+=esc(hero)+'. '; } else { h+='<span class="ph">[герой и сцена]</span> '; }
+    if(val(F.mood)) h+='Настроение: '+esc(val(F.mood))+'. ';
+    h+='<span class="lock-line">Черты лица строго переданы 1:1 как на референсе, детальная текстура кожи. Цвет глаз и разрез глаз идентичны референсу.</span> ';
+    if(val(F.hair)) h+='Волосы — '+esc(val(F.hair))+'. ';
+    if(val(F.outfit)) h+=esc(val(F.outfit))+'. ';
+    if(val(F.details)) h+='Детали: '+esc(val(F.details))+'. ';
+    if(val(F.palette)) h+='Цветовая палитра: '+esc(val(F.palette))+'. ';
+    h+='<span class="lock-line">Эстетика Old Money, сдержанная роскошь, редакционный глянец.</span> ';
+    if(val(F.loc)) h+='Локация: '+esc(val(F.loc))+'. ';
+    if(val(F.light)) h+='Свет: '+esc(val(F.light))+'. ';
+    if(val(F.comp)) h+='Композиция: '+esc(val(F.comp))+'. ';
+    h+='Снято на '+esc(val(F.cam))+', объектив '+esc(val(F.lens));
+    if(val(F.film)) h+=', плёнка '+esc(val(F.film));
+    h+='. ';
+    var fmt=[];
+    if(val(F.ratio)) fmt.push('соотношение сторон '+esc(val(F.ratio)));
+    if(val(F.res)) fmt.push('разрешение '+esc(val(F.res)));
+    if(fmt.length) h+='Формат кадра: '+fmt.join(', ')+'. ';
+    h+='<span class="lock-line">Реализм 8K.</span>';
+    return h;
+  }
+
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function updateChecks(){
+    setChk('hero', val(F.subject)||val(F.scene));
+    setChk('mood', val(F.mood));
+    setChk('hair', val(F.hair));
+    setChk('outfit', val(F.outfit)||val(F.details));
+    setChk('loc', val(F.loc)&&val(F.light));
+    setChk('comp', val(F.comp));
+    setChk('format', val(F.ratio)||val(F.res));
+    var rich=['subject','scene','mood','hair','outfit','details','palette','loc','light','comp'];
+    var filled=rich.filter(function(k){return val(F[k]);}).length;
+    var pct=Math.round(filled/rich.length*100);
+    meterBar.style.width=pct+'%';
+    var word = pct<30?'сухо':pct<60?'неплохо':pct<90?'богато':'кинокадр';
+    meterLabel.textContent = pct+'% — '+word;
+  }
+  function setChk(name,ok){
+    var el=document.querySelector('[data-chk="'+name+'"]'); if(!el) return;
+    var dot=el.querySelector('.dot');
+    if(ok){ el.classList.add('done'); dot.textContent='✓'; } else { el.classList.remove('done'); dot.textContent=''; }
+  }
+
+  var saveTimer;
+  function render(){
+    output.innerHTML=buildHTML();
+    updateChecks();
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(save,350);
+  }
+
+  function save(){
+    try{
+      var data={};
+      Object.keys(F).forEach(function(k){ data[k]=F[k].value; });
+      localStorage.setItem(STORE,JSON.stringify(data));
+      savedFlag.classList.add('show');
+      setTimeout(function(){ savedFlag.classList.remove('show'); },1200);
+    }catch(e){}
+  }
+  function load(){
+    try{
+      var raw=localStorage.getItem(STORE); if(!raw) return;
+      var data=JSON.parse(raw);
+      Object.keys(F).forEach(function(k){ if(data[k]!==undefined) F[k].value=data[k]; });
+    }catch(e){}
+  }
+
+  var PRESETS={
+    oldmoney:{subject:'молодая женщина лет 30, утончённые черты',scene:'сидит вполоборота в глубоком кресле, рука у подбородка, смотрит в окно',mood:'спокойная уверенность, тихая роскошь',hair:'гладкая укладка назад',outfit:'кашемировый свитер цвета слоновой кости, нитка крупного жемчуга',details:'тонкое золотое кольцо, чашка чая на блюдце',palette:'тёплые карамельные тона, беж и шоколад',loc:'старинная библиотека с дубовыми панелями',light:'мягкий рассеянный свет из окна',comp:'поясной портрет, правило третей, размытый фон',cam:'Hasselblad',lens:'85mm',film:'Kodak Portra 400',ratio:'4:5',res:'2K'},
+    beauty:{subject:'крупный портрет женщины, безупречная кожа',scene:'лёгкая полуулыбка, взгляд прямо в камеру',mood:'утренняя нежность, расслабленность',hair:'распущенные шёлковые волосы, мягкий объём',outfit:'обнажённые плечи, минимум одежды, акцент на лице',details:'капли воды на коже, лёгкий блеск на губах',palette:'мягкая пастель, молочные полутона',loc:'минималистичная студия, бетон и мягкий свет',light:'студийный softbox, ровный свет',comp:'крупный портрет, акцент на глаза',cam:'Hasselblad',lens:'85mm',film:'Kodak Portra 400',ratio:'4:5',res:'4K'},
+    street:{subject:'мужчина средних лет, выразительное лицо',scene:'идёт по улице, поймано в движении, уверенный шаг',mood:'сила и собранность, холодная элегантность',hair:'лёгкие естественные волны',outfit:'длинное пальто, водолазка, кожаные перчатки',details:'мокрый асфальт отражает огни, дым изо рта на морозе',palette:'холодные пыльно-синие и серые оттенки',loc:'вечерний европейский город, мокрый асфальт',light:'контровой свет, лёгкая дымка',comp:'в полный рост, герой слева, камера чуть снизу',cam:'Leica',lens:'35mm',film:'CineStill 800T',ratio:'3:2',res:'2K'},
+    glamour:{subject:'элегантная женщина, выразительный макияж',scene:'сидит за столиком в ресторане, бокал в руке, лёгкий наклон головы, взгляд в камеру',mood:'лёгкая загадка, сдержанная чувственность',hair:'распущенные шёлковые волосы, мягкий объём',outfit:'чёрное вечернее платье, серьги с бриллиантами, шёлк',details:'бокал шампанского, отблеск свечей, золотые украшения',palette:'изумруд и золото, насыщенно и богато',loc:'лобби дорогого отеля, мрамор и латунь',light:'приглушённый вечерний свет, свечи',comp:'поясной план, правило третей, размытый фон',cam:'Hasselblad',lens:'85mm',film:'CineStill 800T',ratio:'4:5',res:'2K'},
+    business:{subject:'уверенный человек, собранный взгляд',scene:'стоит, скрестив руки, лёгкий разворот плеча, смотрит прямо в камеру',mood:'сила и собранность, холодная элегантность',hair:'гладкая укладка назад',outfit:'безупречный костюм глубокого синего цвета, тонкая водолазка',details:'дорогие часы на запястье, чистые линии',palette:'холодные пыльно-синие и серые оттенки',loc:'минималистичная студия, бетон и мягкий свет',light:'студийный softbox, ровный свет',comp:'поясной план, акцент на взгляд',cam:'Hasselblad',lens:'85mm',film:'Kodak Portra 400',ratio:'4:5',res:'4K'},
+    resort:{subject:'молодая женщина, лёгкий загар',scene:'идёт вдоль бассейна, оборачивается через плечо, лёгкая улыбка',mood:'утренняя нежность, расслабленность',hair:'развевающиеся на ветру',outfit:'льняное платье цвета слоновой кости, соломенная шляпа, золотые серьги',details:'капли воды на коже, блики солнца на воде',palette:'тёплые карамельные тона, беж и шоколад',loc:'терраса виллы на Средиземноморье, вид на море',light:'золотой час, тёплое низкое солнце',comp:'в полный рост, герой слева в кадре',cam:'Leica',lens:'50mm',film:'Kodak Portra 400',ratio:'3:2',res:'2K'}
+  };
+  document.querySelectorAll('.preset').forEach(function(b){
+    b.addEventListener('click',function(){
+      var p=PRESETS[b.dataset.preset]; if(!p) return;
+      Object.keys(p).forEach(function(k){ if(F[k]) F[k].value=p[k]; });
+      render();
+    });
+  });
+
+  copyBtn.addEventListener('click',function(){
+    var text=buildPlain();
+    var done=function(){ copyBtn.textContent='Скопировано ✓'; copyBtn.classList.add('copied');
+      setTimeout(function(){ copyBtn.textContent='Скопировать'; copyBtn.classList.remove('copied'); },1600); };
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+  });
+  function fallbackCopy(text){
+    var ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){} document.body.removeChild(ta);
+  }
+
+  var clearArmed=false, clearTimer=null;
+  clearBtn.addEventListener('click',function(){
+    if(!clearArmed){
+      clearArmed=true;
+      clearBtn.textContent='Точно очистить?';
+      clearBtn.style.color='var(--coral)';
+      clearBtn.style.borderColor='var(--coral)';
+      clearTimer=setTimeout(function(){
+        clearArmed=false;
+        clearBtn.textContent='Очистить';
+        clearBtn.style.color='';
+        clearBtn.style.borderColor='';
+      },2500);
+      return;
+    }
+    clearTimeout(clearTimer);
+    clearArmed=false;
+    clearBtn.style.color='';
+    clearBtn.style.borderColor='';
+    Object.keys(F).forEach(function(k){
+      F[k].value = DEFAULTS[k]!==undefined ? DEFAULTS[k] : '';
+    });
+    render();
+    clearBtn.textContent='Очищено ✓';
+    setTimeout(function(){ clearBtn.textContent='Очистить'; },1400);
+  });
+
+  Object.keys(F).forEach(function(k){
+    F[k].addEventListener('input',render);
+    F[k].addEventListener('change',render);
+  });
+
+  load();
+  render();
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+
+  var SEL = function(id){ return document.getElementById(id); };
+  var S = {
+    ratio:SEL('s_ratio'), style:SEL('s_style'), palette:SEL('s_palette'),
+    loc:SEL('s_loc'), atm:SEL('s_atm'), look:SEL('s_look'), cloth:SEL('s_cloth'),
+    shoot:SEL('s_shoot'), quality:SEL('s_quality'), slowmo:SEL('s_slowmo'), audio:SEL('s_audio')
+  };
+  var STORE='adelin_seed_v1';
+  var refsBox=SEL('s_refs'), segsBox=SEL('s_segs');
+  var counterEl=SEL('s_counter'), durEl=SEL('s_dur');
+  var output=SEL('s_output'), savedFlag=SEL('s_savedFlag');
+  var copyBtn=SEL('s_copyBtn'), clearBtn=SEL('s_clearBtn');
+
+  var refs=[];   // {type:'image'|'video'|'audio', desc:''}
+  var segs=[];   // {start,end,action,cam}
+
+  var TYPE_NAME={image:'Image',video:'Video',audio:'Audio'};
+  var TYPE_LIMIT={image:9,video:3,audio:3};
+
+  var ROLE_HINTS={
+    image:['exact face and body reference for the main character, use as strict identity reference','face identity reference','clothing and outfit reference','location and environment reference','visual style reference'],
+    video:['Replicate every shot, camera angle, movement and transition from this exactly','motion and choreography reference'],
+    audio:['voice and lip sync reference, match exactly','video rhythm references these beats for the edit','background music reference']
+  };
+
+  var CAM_OPTS=[
+    ['','выбери движение'],
+    ['slow push in','медленный наезд'],
+    ['crash zoom','резкий зум'],
+    ['orbital shot','орбита вокруг героя'],
+    ['low angle','нижний ракурс'],
+    ['handheld shake','тряска с рук'],
+    ['tracking shot','слежение за объектом'],
+    ['crane shot','кран сверху вниз'],
+    ['static shot','статичный кадр'],
+    ['dolly out','отъезд назад'],
+    ['drone fly-through','пролёт дроном']
+  ];
+
+  function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  // ---------- RENDER DYNAMIC ROWS ----------
+  function renderRefs(){
+    refsBox.innerHTML='';
+    var c={image:0,video:0,audio:0};
+    refs.forEach(function(r,i){
+      c[r.type]++;
+      var tag='@'+TYPE_NAME[r.type]+c[r.type];
+      var row=document.createElement('div'); row.className='row-item';
+      var body=document.createElement('div'); body.className='row-body';
+
+      var tl=document.createElement('div'); tl.className='row-tagline';
+      var sel=document.createElement('select'); sel.className='rtype';
+      [['image','Фото'],['video','Видео'],['audio','Аудио']].forEach(function(o){
+        var op=document.createElement('option'); op.value=o[0]; op.textContent=o[1];
+        if(o[0]===r.type) op.selected=true; sel.appendChild(op);
+      });
+      sel.addEventListener('change',function(){ r.type=sel.value; r.desc=''; renderRefs(); sync(); });
+      var tagSpan=document.createElement('span'); tagSpan.className='row-tag'; tagSpan.textContent=tag;
+      tl.appendChild(sel); tl.appendChild(tagSpan);
+
+      var inp=document.createElement('input'); inp.type='text'; inp.value=r.desc;
+      inp.placeholder='что это и как использовать (англ.)';
+      var dlId='dl_role_'+i;
+      var dl=document.createElement('datalist'); dl.id=dlId;
+      (ROLE_HINTS[r.type]||[]).forEach(function(h){ var o=document.createElement('option'); o.value=h; dl.appendChild(o); });
+      inp.setAttribute('list',dlId);
+      inp.addEventListener('input',function(){ r.desc=inp.value; sync(); });
+
+      body.appendChild(tl); body.appendChild(inp); body.appendChild(dl);
+
+      var del=document.createElement('button'); del.className='row-del'; del.textContent='✕';
+      del.addEventListener('click',function(){ refs.splice(i,1); renderRefs(); sync(); });
+
+      row.appendChild(body); row.appendChild(del);
+      refsBox.appendChild(row);
+    });
+    var over = c.image>9||c.video>3||c.audio>3;
+    counterEl.className='counter'+(over?' over':'');
+    counterEl.innerHTML='Фото <b>'+c.image+'/9</b> · Видео <b>'+c.video+'/3</b> · Аудио <b>'+c.audio+'/3</b>'+(over?' — превышен лимит':'');
+  }
+
+  function renderSegs(){
+    segsBox.innerHTML='';
+    segs.forEach(function(s,i){
+      var row=document.createElement('div'); row.className='row-item';
+      var body=document.createElement('div'); body.className='row-body';
+
+      var times=document.createElement('div'); times.className='seg-times';
+      var st=document.createElement('input'); st.type='text'; st.value=s.start; st.inputMode='numeric';
+      var en=document.createElement('input'); en.type='text'; en.value=s.end; en.inputMode='numeric';
+      var x1=document.createElement('span'); x1.className='sx'; x1.textContent='с';
+      var x2=document.createElement('span'); x2.className='sx'; x2.textContent='по';
+      var x3=document.createElement('span'); x3.className='sx'; x3.textContent='сек';
+      st.addEventListener('input',function(){ s.start=st.value.replace(/[^0-9]/g,''); sync(); });
+      en.addEventListener('input',function(){ s.end=en.value.replace(/[^0-9]/g,''); sync(); });
+      times.appendChild(x1); times.appendChild(st); times.appendChild(x2); times.appendChild(en); times.appendChild(x3);
+
+      var act=document.createElement('input'); act.type='text'; act.value=s.action;
+      act.placeholder='что происходит в этот момент (англ.)';
+      act.addEventListener('input',function(){ s.action=act.value; sync(); });
+
+      var cam=document.createElement('select');
+      CAM_OPTS.forEach(function(o){ var op=document.createElement('option'); op.value=o[0]; op.textContent=o[1]; if(o[0]===s.cam) op.selected=true; cam.appendChild(op); });
+      cam.addEventListener('change',function(){ s.cam=cam.value; sync(); });
+
+      body.appendChild(times); body.appendChild(act); body.appendChild(cam);
+
+      var del=document.createElement('button'); del.className='row-del'; del.textContent='✕';
+      del.addEventListener('click',function(){ segs.splice(i,1); renderSegs(); sync(); });
+
+      row.appendChild(body); row.appendChild(del);
+      segsBox.appendChild(row);
+    });
+    var total=0;
+    segs.forEach(function(s){ var a=parseInt(s.start,10)||0, b=parseInt(s.end,10)||0; if(b>a) total=Math.max(total,b); });
+    durEl.className='counter'+(total>15?' over':'');
+    durEl.innerHTML='Длительность <b>'+total+' сек</b> из 15'+(total>15?' — слишком длинно':'');
+  }
+
+  // ---------- BUILD PROMPT ----------
+  function v(el){ return (el.value||'').trim(); }
+
+  function buildText(){
+    var out=[];
+    // 1. references
+    var c={image:0,video:0,audio:0};
+    refs.forEach(function(r){
+      c[r.type]++;
+      var tag='@'+TYPE_NAME[r.type]+c[r.type];
+      var d=(r.desc||'').trim() || (ROLE_HINTS[r.type]?ROLE_HINTS[r.type][0]:'reference');
+      out.push(tag+' — '+d+'.');
+    });
+    // 2. format
+    out.push('Format: '+v(S.ratio)+'.');
+    // 3. style + palette
+    var sp=[];
+    if(v(S.style)) sp.push('Visual style: '+v(S.style));
+    if(v(S.palette)) sp.push('Color palette: '+v(S.palette));
+    if(sp.length) out.push(sp.join('. ')+'.');
+    // 4. location + atmosphere
+    var la=[];
+    if(v(S.loc)) la.push('Location: '+v(S.loc));
+    if(v(S.atm)) la.push('Atmosphere: '+v(S.atm));
+    if(la.length) out.push(la.join('. ')+'.');
+    // 5. character
+    if(v(S.look)||v(S.cloth)){
+      var ch='Main character: '+(v(S.look)||'as in reference');
+      if(v(S.cloth)) ch+=', wearing '+v(S.cloth);
+      ch+='. Preserve exact likeness throughout. No beautification. No deformation. Stable face throughout.';
+      out.push(ch);
+    }
+    // 6. timeline
+    segs.forEach(function(s){
+      if(!(s.action||'').trim()) return;
+      var rng='['+(s.start||'0')+'-'+(s.end||'0')+'s] ';
+      var line=rng+s.action.trim();
+      if(s.cam) line+='. Camera: '+s.cam;
+      out.push(line+'.');
+    });
+    // 7. camera + quality
+    var tech='Shot with '+v(S.shoot)+', '+v(S.quality);
+    if(v(S.slowmo)) tech+=', '+v(S.slowmo);
+    out.push(tech+'.');
+    // 8. audio
+    if(v(S.audio)) out.push(v(S.audio));
+    // 9. technical tail
+    out.push('Stable face throughout. No morphing. No deformation. No flickering. No ghosting. Realistic physics. 4K cinematic.');
+    return out.join(' ');
+  }
+
+  function buildHTML(){
+    var empty = refs.length===0 && !v(S.style) && !v(S.loc) && !v(S.look) && segs.length===0;
+    if(empty){
+      return '<span class="ph">Добавь референсы и заполни поля — английский промпт соберётся здесь.</span>';
+    }
+    var t=esc(buildText());
+    // подсветим золотом две зашитые строки
+    t=t.replace('Preserve exact likeness throughout. No beautification. No deformation. Stable face throughout.',
+      '<span class="lock-line">Preserve exact likeness throughout. No beautification. No deformation. Stable face throughout.</span>');
+    t=t.replace('Stable face throughout. No morphing. No deformation. No flickering. No ghosting. Realistic physics. 4K cinematic.',
+      '<span class="lock-line">Stable face throughout. No morphing. No deformation. No flickering. No ghosting. Realistic physics. 4K cinematic.</span>');
+    return t;
+  }
+
+  // ---------- SYNC + SAVE ----------
+  var saveTimer;
+  function sync(){
+    output.innerHTML=buildHTML();
+    renderCounters();
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(save,350);
+  }
+  function renderCounters(){
+    var c={image:0,video:0,audio:0}; refs.forEach(function(r){ c[r.type]++; });
+    var over=c.image>9||c.video>3||c.audio>3;
+    counterEl.className='counter'+(over?' over':'');
+    counterEl.innerHTML='Фото <b>'+c.image+'/9</b> · Видео <b>'+c.video+'/3</b> · Аудио <b>'+c.audio+'/3</b>'+(over?' — превышен лимит':'');
+    var total=0; segs.forEach(function(s){ var b=parseInt(s.end,10)||0; if(b>total) total=b; });
+    durEl.className='counter'+(total>15?' over':'');
+    durEl.innerHTML='Длительность <b>'+total+' сек</b> из 15'+(total>15?' — слишком длинно':'');
+  }
+
+  function save(){
+    try{
+      var data={ scalars:{}, refs:refs, segs:segs };
+      Object.keys(S).forEach(function(k){ data.scalars[k]=S[k].value; });
+      localStorage.setItem(STORE,JSON.stringify(data));
+      savedFlag.classList.add('show'); setTimeout(function(){ savedFlag.classList.remove('show'); },1200);
+    }catch(e){}
+  }
+  function load(){
+    try{
+      var raw=localStorage.getItem(STORE); if(!raw) return false;
+      var data=JSON.parse(raw);
+      if(data.scalars) Object.keys(S).forEach(function(k){ if(data.scalars[k]!==undefined) S[k].value=data.scalars[k]; });
+      if(Array.isArray(data.refs)) refs=data.refs;
+      if(Array.isArray(data.segs)) segs=data.segs;
+      return true;
+    }catch(e){ return false; }
+  }
+
+  // ---------- ADD BUTTONS ----------
+  SEL('s_addRef').addEventListener('click',function(){
+    refs.push({type:'image',desc:''}); renderRefs(); sync();
+  });
+  SEL('s_addSeg').addEventListener('click',function(){
+    var last=segs.length?segs[segs.length-1]:null;
+    var start=last?(parseInt(last.end,10)||0):0;
+    segs.push({start:String(start),end:String(start+3),action:'',cam:''}); renderSegs(); sync();
+  });
+
+  // ---------- PRESETS ----------
+  var SP={
+    cinematic:{scalars:{ratio:'16:9',style:'cinematic, filmic, shallow depth of field',palette:'warm teal and orange, rich contrast',loc:'rooftop at dusk overlooking a neon city',atm:'golden hour fading to blue, light haze, calm',look:'a woman in her early 30s, sharp features, sleek dark hair tied back, athletic build',cloth:'a tailored beige trench coat over a silk blouse',shoot:'stabilized camera',quality:'4K cinematic',slowmo:'',audio:''},
+      refs:[{type:'image',desc:'exact face and body reference for the main character, use as strict identity reference'},{type:'image',desc:'clothing and outfit reference'}],
+      segs:[{start:'0',end:'4',action:'character stands still, wind moves her coat, she slowly turns her head toward camera',cam:'slow push in'},{start:'4',end:'9',action:'she walks forward confidently along the rooftop edge',cam:'tracking shot'},{start:'9',end:'12',action:'she stops and looks over the city, a soft confident smile',cam:'orbital shot'}]},
+    action:{scalars:{ratio:'16:9',style:'high-energy action, gritty, high contrast',palette:'cold steel blue with sparks of orange',loc:'abandoned industrial warehouse',atm:'dust in the air, dramatic shafts of light, tense',look:'a muscular man, short hair, determined expression, rugged face',cloth:'a worn leather jacket and dark cargo pants',shoot:'handheld camera',quality:'IMAX quality',slowmo:'slow motion 120fps',audio:''},
+      refs:[{type:'image',desc:'exact face and body reference for the main character, use as strict identity reference'},{type:'video',desc:'Replicate every shot, camera angle, movement and transition from this exactly'}],
+      segs:[{start:'0',end:'3',action:'man sprints toward camera through falling debris',cam:'low angle'},{start:'3',end:'7',action:'he slides under a metal beam, sparks flying around him',cam:'handheld shake'},{start:'7',end:'11',action:'he rises and throws a punch forward, impact frozen in slow motion',cam:'crash zoom'}]},
+    reels:{scalars:{ratio:'9:16',style:'clean modern social-media look, vibrant',palette:'soft pastel with a pop of pink',loc:'bright minimalist studio',atm:'fresh daylight, airy, upbeat',look:'a young woman, glowing skin, loose wavy hair, friendly look',cloth:'an oversized cream knit sweater',shoot:'stabilized camera',quality:'4K cinematic',slowmo:'',audio:"Video rhythm references @Audio1's beats."},
+      refs:[{type:'image',desc:'exact face and body reference for the main character, use as strict identity reference'},{type:'audio',desc:'video rhythm references these beats for the edit'}],
+      segs:[{start:'0',end:'2',action:'woman appears and waves at the camera with a bright smile',cam:'crash zoom'},{start:'2',end:'5',action:'she spins once, the sweater flowing with the motion',cam:'orbital shot'},{start:'5',end:'8',action:'she leans toward the camera and winks',cam:'slow push in'}]}
+  };
+  document.querySelectorAll('[data-spreset]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var p=SP[b.dataset.spreset]; if(!p) return;
+      Object.keys(p.scalars).forEach(function(k){ if(S[k]) S[k].value=p.scalars[k]; });
+      refs=JSON.parse(JSON.stringify(p.refs));
+      segs=JSON.parse(JSON.stringify(p.segs));
+      renderRefs(); renderSegs(); sync();
+    });
+  });
+
+  // ---------- COPY ----------
+  copyBtn.addEventListener('click',function(){
+    var text=buildText();
+    var done=function(){ copyBtn.textContent='Скопировано ✓'; copyBtn.classList.add('copied');
+      setTimeout(function(){ copyBtn.textContent='Скопировать'; copyBtn.classList.remove('copied'); },1600); };
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fb(text); done(); });
+    } else { fb(text); done(); }
+  });
+  function fb(text){ var ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta); }
+
+  // ---------- CLEAR (two-step) ----------
+  var armed=false, atimer=null;
+  clearBtn.addEventListener('click',function(){
+    if(!armed){
+      armed=true; clearBtn.textContent='Точно очистить?'; clearBtn.style.color='var(--coral)'; clearBtn.style.borderColor='var(--coral)';
+      atimer=setTimeout(function(){ armed=false; clearBtn.textContent='Очистить'; clearBtn.style.color=''; clearBtn.style.borderColor=''; },2500);
+      return;
+    }
+    clearTimeout(atimer); armed=false; clearBtn.style.color=''; clearBtn.style.borderColor='';
+    refs=[]; segs=[];
+    S.ratio.value='9:16'; S.style.value=''; S.palette.value=''; S.loc.value=''; S.atm.value='';
+    S.look.value=''; S.cloth.value=''; S.shoot.value='stabilized camera'; S.quality.value='4K cinematic'; S.slowmo.value=''; S.audio.value='';
+    renderRefs(); renderSegs(); sync();
+    clearBtn.textContent='Очищено ✓'; setTimeout(function(){ clearBtn.textContent='Очистить'; },1400);
+  });
+
+  // ---------- BIND SCALARS ----------
+  Object.keys(S).forEach(function(k){ S[k].addEventListener('input',sync); S[k].addEventListener('change',sync); });
+
+  // ---------- CHARACTER CARD COPY ----------
+  var charBox=SEL('s_charCard'), charBtn=SEL('s_charCopy');
+  if(charBtn&&charBox){
+    charBtn.addEventListener('click',function(){
+      var text=charBox.textContent.trim();
+      var done=function(){ charBtn.textContent='Скопировано ✓'; charBtn.classList.add('copied');
+        setTimeout(function(){ charBtn.textContent='Скопировать карту'; charBtn.classList.remove('copied'); },1600); };
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(function(){ fb(text); done(); }); }
+      else { fb(text); done(); }
+    });
+  }
+
+  // ---------- INIT ----------
+  var had=load();
+  if(!had){
+    refs=[{type:'image',desc:'exact face and body reference for the main character, use as strict identity reference'}];
+    segs=[{start:'0',end:'5',action:'',cam:''}];
+  }
+  renderRefs(); renderSegs(); sync();
+})();
+</script>
+</body>
+</html>
